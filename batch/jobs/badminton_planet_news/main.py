@@ -7,7 +7,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-from batch.jobs.badminton_planet_news.fetcher import fetch_page_html
+from batch.jobs.badminton_planet_news.fetcher import fetch_page_posts
 from batch.jobs.badminton_planet_news.parser import parse_articles
 from batch.jobs.badminton_planet_news.upserter import fetch_existing_urls, upsert_news
 from batch.shared.logger import get_logger
@@ -73,14 +73,14 @@ def run() -> int:
         seen_new: set[str] = set()
 
         for page in range(1, max_pages + 1):
-            html = fetch_page_html(page)
-            articles = parse_articles(html)
+            posts = fetch_page_posts(page)
+            articles = parse_articles(posts)
             pages_crawled = page
             if not articles:
                 if page == 1:
-                    # 첫 페이지에 기사가 하나도 없으면 사이트 마크업이 바뀐 것.
+                    # 첫 페이지에 기사가 하나도 없으면 API 응답 형식이 바뀐 것.
                     # 조용히 success 로 끝나지 않도록 실패로 처리한다.
-                    raise RuntimeError("page 1: 0 articles parsed (layout changed?)")
+                    raise RuntimeError("page 1: 0 articles parsed (API changed?)")
                 log.info(f"page {page}: 0 articles parsed, stopping")
                 break
 
